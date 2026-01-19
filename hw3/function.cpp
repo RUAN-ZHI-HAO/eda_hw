@@ -76,16 +76,18 @@ void AStar(Point dieArea, Net &net, const std::map<std::string, int> &loss, std:
 
 void outputFile(std::string &outputFileName, std::vector<Net> &nets) {
     std::ofstream file(outputFileName);
-    for (size_t i = 0; i < nets.size(); i++) {
-        int pathSize = nets[i].path.size();
-        file << nets[i].index << ' ' << pathSize - 1 << std::endl;
-        for (int j = pathSize - 1; j >= 0; j--) {
-            Point point = nets[i].path[j];
-            if (j == 0) file << point.x << ' ' << point.y;
-            else if (j == pathSize - 1) file << point.x << ' ' << point.y << ' ';
-            else file << point.x << ' ' << point.y << '\n' << point.x << ' ' << point.y << ' ';
+    for (size_t i = 0; i < nets.size(); ++i) {
+        const auto &path = nets[i].path;
+        const int pathSize = path.size();
+        file << nets[i].index << ' ' << pathSize - 1 << '\n';
+
+        for (int j = pathSize - 1; j > 0; --j) {
+            const Point &p1 = path[j];
+            const Point &p2 = path[j - 1];
+            file << p1.x << ' ' << p1.y << ' ' << p2.x << ' ' << p2.y;
+            if (j > 1) file << '\n';
         }
-        if (i != nets.size() - 1) file << std::endl;
+        if (i < nets.size() - 1) file << '\n';
     }
 }
 
